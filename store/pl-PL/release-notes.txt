@@ -1,0 +1,1 @@
+Pierwsza wersja testowa PadOrbit. Podgląd przodu i tyłu kontrolera, 33 skróty, wykres martwych stref, mapowanie tylnych przycisków i opcjonalny tryb Xbox z obsługą gładzików.

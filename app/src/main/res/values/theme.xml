@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name" translatable="false">PadOrbit</string>
+    <color name="ink">#0C1118</color>
+    <style name="Theme.PadOrbit" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorAccent">#C2FA65</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

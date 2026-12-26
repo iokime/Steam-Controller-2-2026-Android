@@ -1,0 +1,17 @@
+Zobacz, co wysyła Twój Steam Controller z 2026 roku. Połącz pad z Androidem przez Bluetooth, wybierz go w PadOrbit i uruchom test. Na ilustracji przodu i tyłu zobaczysz wciśnięte przyciski, dotyk gładzików i wychylenia gałek.
+
+Dostosuj działanie kontrolera
+• Ustaw osobno obie gałki i oba spusty. Wykres porównuje sygnał wejściowy z wynikiem korekty.
+• Ogranicz dryf lub skompensuj martwą strefę gry. Sprawdź zmianę palcem, nawet bez podłączonego pada.
+• Przypisz L4, L5, R4 i R5 do funkcji wirtualnego pada Xbox.
+• Steruj kursorem prawym gładzikiem, przewijaj lewym i dostosuj szybkość myszy.
+
+Znajdź kombinację przycisków
+Wyszukaj skrót, sprawdź czas przytrzymania i zobacz podświetlone klawisze na ilustracji. Poradnik oddziela funkcje sprzętowe od domyślnych skrótów Steam Input na komputerze.
+
+Opcjonalny tryb Xbox
+Sam test Bluetooth działa wewnątrz PadOrbit. Aby przekazać sterowanie do zgodnych gier, aplikacja może utworzyć wirtualny kontroler z układem Xbox 360 i opcjonalną mysz. Wymaga to uprawnień do debugowania bezprzewodowego w opcjach programisty, zaufanego Wi-Fi oraz lokalnego parowania ADB. ADB zapewnia szeroki dostęp do powłoki Androida. Sesję można zatrzymać z powiadomienia i cofnąć parowanie w ustawieniach. Tryb gry i automatyczne uruchamianie zależą od ograniczeń systemu i obsługi pada przez grę.
+
+Wymagany jest 64-bitowy Android 12 lub nowszy z Bluetooth LE. Do obsługi kontrolera potrzebny jest fizyczny pad. Aplikacja nie wymaga roota, drugiej aplikacji ani konta. Ustawienia są zapisywane lokalnie.
+
+PadOrbit jest niezależnym projektem iokime. Nie jest powiązany z Valve, Microsoft ani Google.

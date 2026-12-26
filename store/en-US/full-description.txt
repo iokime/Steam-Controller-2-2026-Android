@@ -1,0 +1,17 @@
+See what your 2026 Steam Controller sends to Android. Pair it over Bluetooth, choose it in PadOrbit and start a test. Front and back illustrations show button presses, pad contact and stick movement as they happen.
+
+Adjust your controls
+• Set each stick and trigger independently. Compare raw input with the corrected output on a graph.
+• Reduce drift or compensate for a game's dead zone. Drag on the graph to try a change without connecting a controller.
+• Assign L4, L5, R4 and R5 to virtual Xbox controls.
+• Move the pointer with the right trackpad, scroll with the left and change mouse speed.
+
+Find a shortcut
+Search for an action, check the hold time and see the relevant controls highlighted on the illustration. Hardware commands and default Steam Input shortcuts for desktop Steam have separate sections.
+
+Optional Xbox mode
+The Bluetooth test runs inside PadOrbit. To send input to compatible games, PadOrbit can create a virtual Xbox 360 layout controller and an optional mouse. This requires access to Wireless debugging in Android Developer options, trusted Wi-Fi and local ADB pairing. ADB grants broad Android shell access. Stop the session from the notification and revoke pairing in system settings. Game support and automatic start depend on Android restrictions and how each game handles controllers.
+
+Requires 64-bit Android 12 or later and Bluetooth LE. Live input requires the physical controller. No root, companion app or account required. Preferences stay on the device.
+
+PadOrbit is an independent project by iokime. It is not affiliated with Valve, Microsoft or Google.

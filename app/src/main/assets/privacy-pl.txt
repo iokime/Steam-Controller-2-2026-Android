@@ -1,0 +1,16 @@
+Polityka prywatności PadOrbit
+iokime • 26 grudnia 2026 r.
+
+Aplikacja nie wymaga konta. Nie używa reklam, analityki ani serwera autora. Nie wysyła autorowi ani partnerom danych z telefonu, tabletu czy kontrolera. Nie sprzedajemy danych.
+
+Bluetooth i powiadomienia
+Po przyznaniu dostępu do urządzeń w pobliżu aplikacja odczytuje listę sparowanych urządzeń Bluetooth w celu wyboru pada. W czasie sesji przetwarza lokalnie jego stan połączenia, przyciski, dotyk i pozycje osi. Nie zapisuje historii ruchów. Usługa pierwszoplanowa utrzymuje połączenie z kontrolerem i umożliwia zakończenie sesji z powiadomienia.
+
+Opcjonalny tryb Xbox
+Debugowanie bezprzewodowe zapewnia szeroki dostęp do powłoki Androida. Włączaj je tylko w zaufanej sieci. PadOrbit używa wykrywania usług sieciowych mDNS do wyszukania portów ADB własnego urządzenia. Zapytania o usługi mogą być widoczne w sieci lokalnej. Połączenie ADB jest ograniczone do tego urządzenia (127.0.0.1). Służy do uruchomienia wirtualnych urządzeń wejściowych, dzięki którym Android i aktywna gra otrzymują ruchy i przyciski. Nie udostępniaj nikomu kodu parowania. Aplikacja go nie zapisuje. Test Bluetooth i poradnik nie potrzebują ADB.
+
+Przechowywanie i usuwanie
+Wybrany adres Bluetooth, ustawienia sterowania i automatycznego startu oraz informacje o połączeniu ADB pozostają w danych aplikacji. Prywatna tożsamość ADB jest szyfrowana kluczem chronionym przez Android Keystore. Dane pozostają do czasu ich zmiany, wyczyszczenia danych aplikacji lub odinstalowania. Aby usunąć również autoryzację po stronie systemu, wybierz zapomnienie sparowanego klienta w opcjach debugowania bezprzewodowego. Parowanie Bluetooth usuwa się osobno w Androidzie.
+
+Kontakt i linki
+Linki do GitHub, HardwareTester i dostępny w wersji GitHub link do dobrowolnego wsparcia przez Buy Me a Coffee otwierają się w zewnętrznej aplikacji. Obowiązują zasady wybranego serwisu. PadOrbit nie przetwarza płatności. Formularz nie otrzymuje automatycznie danych diagnostycznych. Zgłoszenia są publiczne. Nie podawaj kodów, adresów sieciowych ani danych osobowych. W sprawie prywatności skontaktuj się z iokime przez https://github.com/iokime/Steam-Controller-2-2026-Android/issues.

@@ -1,0 +1,8 @@
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+# Keep the third-party license text exactly as distributed.
+app/src/main/assets/controller-notices/BouncyCastle-LICENSE.html whitespace=-blank-at-eol

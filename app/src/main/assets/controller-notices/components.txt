@@ -1,0 +1,19 @@
+PadOrbit controller module
+
+Protocol reference and button layout (MIT, Kevin)
+https://github.com/SonicDX12/SteamController-Android
+
+LibADB Android 3.1.1 (Apache-2.0 option)
+https://github.com/MuntashirAkon/libadb-android/tree/3.1.1
+
+Conscrypt 2.10.0 (Apache-2.0)
+https://github.com/google/conscrypt/tree/2.10.0
+
+Bouncy Castle 1.81 (see BouncyCastle-LICENSE.html)
+https://github.com/bcgit/bc-java/tree/r1rv81
+
+SPAKE2 Android 2.2.1 (LGPL-3.0, Copyright 2021 Muntashir Al-Islam)
+https://github.com/MuntashirAkon/spake2-java/tree/2.2.1
+Unmodified dependency of LibADB Android. This project may be rebuilt with a replacement
+of that dependency. Modification for personal use and reverse engineering for debugging
+modifications to that library are permitted. See SPAKE2-LICENSE.txt and GPL-3.txt.

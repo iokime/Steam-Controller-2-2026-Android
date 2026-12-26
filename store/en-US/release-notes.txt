@@ -1,0 +1,1 @@
+First PadOrbit beta. Front and rear input monitor, 33 shortcuts, dead zone graph, rear button mapping and optional Xbox mode with trackpad support.
