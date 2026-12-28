@@ -94,6 +94,8 @@ internal class LocalAdb(context: Context) : AbsAdbConnectionManager(), MouseConn
     private val identity = Identity.load(context)
     private val manager = context.getSystemService(InputManager::class.java)!!
     private var stream: AdbStream? = null
+    private var lockStream: AdbStream? = null
+    private val apk = context.applicationInfo.sourceDir
     var padId: Int? = null
         private set
 
@@ -107,6 +109,8 @@ internal class LocalAdb(context: Context) : AbsAdbConnectionManager(), MouseConn
     override fun getCertificate() = identity.second
     override fun getDeviceName() = "PadOrbit"
 
+    fun answers(port: Int): Boolean = connect(LOOPBACK, port)
+
     fun pairHere(port: Int, code: String): Boolean {
         require(port in 1024..65535 && code.matches(Regex("[0-9]{6}")))
         return pair(LOOPBACK, port, code)
@@ -119,18 +123,28 @@ internal class LocalAdb(context: Context) : AbsAdbConnectionManager(), MouseConn
         // Raw stdin, no PTY or shell interpolation. EOF removes this device.
         stream = runInterruptible { openStream("exec:/system/bin/uinput -") }
         send(registration)
+        // AYN's com.odin.mapping grabs a new pad and replaces it with a copy that keeps the name
+        // but carries AYN's vendor/product IDs, so match on name and wait for the copy to settle.
+        fun added() = manager.inputDeviceIds.filterNot(old::contains).mapNotNull(manager::getInputDevice)
+            .filter {
+                it.name == Uinput.NAME && it.supportsSource(InputDevice.SOURCE_GAMEPAD) &&
+                    it.supportsSource(InputDevice.SOURCE_JOYSTICK)
+            }
         withTimeoutOrNull(5000L) {
             while (padId == null) {
                 delay(100)
                 if (stream?.isClosed != false) throw PadError(R.string.pad_registration_error)
-                val added = manager.inputDeviceIds.filterNot(old::contains).mapNotNull(manager::getInputDevice)
-                padId = added.firstOrNull {
-                    it.vendorId == Uinput.VID && it.productId == Uinput.PID &&
-                        it.name == Uinput.NAME && it.supportsSource(InputDevice.SOURCE_GAMEPAD) &&
-                        it.supportsSource(InputDevice.SOURCE_JOYSTICK)
-                }?.id
+                if (added().isNotEmpty()) {
+                    delay(1000)
+                    padId = added().maxByOrNull { it.id }?.id
+                }
             }
         } ?: throw PadError(R.string.pad_registration_error)
+        // Hold the built-in controls while this pad is live. Failing to do so must not stop the pad.
+        lockStream = runCatching {
+            openStream("exec:CLASSPATH='$apk' app_process /system/bin " +
+                "io.github.iokime.padorbit.controller.BuiltinLock >/dev/null 2>&1")
+        }.getOrNull()
     }
 
     fun alive() = isConnected && stream?.isClosed == false &&
@@ -159,6 +173,14 @@ internal class LocalAdb(context: Context) : AbsAdbConnectionManager(), MouseConn
 
     suspend fun send(json: String) = write(checkNotNull(stream), json)
 
+    /** Ask the helper to press a system key. Losing one press must not stop the pad. */
+    suspend fun systemKey(command: Char) {
+        val helper = lockStream ?: return
+        runCatching {
+            runInterruptible { helper.openOutputStream().apply { write(command.code); flush() } }
+        }
+    }
+
     private suspend fun write(output: AdbStream, json: String) {
         if (json.isEmpty()) return
         val bytes = json.toByteArray()
@@ -169,6 +191,7 @@ internal class LocalAdb(context: Context) : AbsAdbConnectionManager(), MouseConn
     }
 
     override fun close() {
+        runCatching { lockStream?.close() }
         runCatching { stream?.close() }
         disconnect()
     }

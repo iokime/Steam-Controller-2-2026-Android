@@ -121,6 +121,11 @@ class PadConnectionReceiver : BroadcastReceiver() {
     @SuppressLint("MissingPermission")
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
+        if (action == Intent.ACTION_BOOT_COMPLETED) {
+            // A controller that linked during boot sends no further signal, so try for it now.
+            AutoXbox.target(context).address?.let { AutoXbox.connected(context, it) }
+            return
+        }
         if (action != BluetoothDevice.ACTION_ACL_CONNECTED && action != BluetoothDevice.ACTION_ACL_DISCONNECTED) return
         val device = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE) ?: return
         if (!AutoXbox.target(context).matches(device.address)) return
