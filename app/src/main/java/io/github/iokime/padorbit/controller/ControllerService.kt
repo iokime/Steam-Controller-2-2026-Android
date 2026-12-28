@@ -181,10 +181,11 @@ class ControllerService : Service() {
         adb.use {
             if (adb != null) {
                 val prefs = padPrefs()
-                val actual = AdbEndpoint.CONNECT.port(
-                    port.takeUnless { it == DISCOVER }, prefs.getString("port", null)?.asPort(),
-                    AdbDiscovery(this)::find,
-                ) ?: throw PadError(R.string.pad_adb_error)
+                enableWirelessDebugging(this)
+                val actual = port.takeUnless { it == DISCOVER }
+                    ?: findAdbPort(this) { AdbDiscovery(this).find(AdbEndpoint.CONNECT) }
+                    ?: prefs.getString("port", null)?.asPort()
+                    ?: throw PadError(R.string.pad_adb_error)
                 currentCoroutineContext().ensureActive()
                 mutable.value = PadState(R.string.pad_open_adb, true)
                 try {
@@ -212,6 +213,16 @@ class ControllerService : Service() {
     }
 
     private suspend fun forwardReports(ble: IbexConnection, adb: LocalAdb?, encoder: Uinput) = coroutineScope {
+        val taps = SystemTaps()
+        // The button press itself can wake the Thor, so "just woke" must count as a wake request.
+        val power = getSystemService(android.os.PowerManager::class.java)!!
+        var wokeAt = 0L
+        val screenOn = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                wokeAt = SystemClock.elapsedRealtime()
+            }
+        }
+        registerReceiver(screenOn, android.content.IntentFilter(Intent.ACTION_SCREEN_ON))
         val pointer = TrackpadSession(trackpads)
         val mouseJob = adb?.let { launch { pointer.run(it) } }
         var count = 0L
@@ -230,6 +241,11 @@ class ControllerService : Service() {
                 }
                 try {
                     adb?.send(encoder.frame(calibration.applyTo(input), mapping))
+                    taps.command(input)?.let {
+                        val asked = if (it != 'P') it
+                            else if (!power.isInteractive || now - wokeAt < 2000) 'W' else 'Z'
+                        adb?.systemKey(asked)
+                    }
                 } catch (_: java.io.IOException) {
                     throw PadError(R.string.pad_adb_error)
                 }
@@ -248,6 +264,7 @@ class ControllerService : Service() {
                 }
             }
         } finally {
+            unregisterReceiver(screenOn)
             mouseJob?.cancel()
         }
     }
@@ -257,5 +274,50 @@ class ControllerService : Service() {
         autoAddress = null
         if (mutable.value.running) mutable.value = PadState()
         super.onDestroy()
+    }
+}
+
+/**
+ * Short taps: Steam is Home, three dots is Back, both together is Power (sleep or wake). A tap is
+ * decided on release. Holding both for three seconds shuts the Thor down. Holding one alone, or
+ * using another button, does nothing.
+ */
+private class SystemTaps {
+    private var since = 0L
+    private var steam = false
+    private var dots = false
+    private var other = false
+    private var bothSince = 0L
+    private var shutDown = false
+
+    fun command(input: Ibex): Char? {
+        val steamDown = input.pressed(Xbox.GUIDE)
+        val dotsDown = input.pressed(Ibex.QUICK_ACCESS)
+        if (steamDown || dotsDown) {
+            if (!steam && !dots) {
+                since = android.os.SystemClock.uptimeMillis()
+                other = false
+                bothSince = 0L
+                shutDown = false
+            }
+            steam = steam || steamDown
+            dots = dots || dotsDown
+            if (Xbox.entries.any { it != Xbox.GUIDE && input.pressed(it) }) other = true
+            val now = android.os.SystemClock.uptimeMillis()
+            if (!(steamDown && dotsDown)) {
+                bothSince = 0L
+            } else if (bothSince == 0L) {
+                bothSince = now
+            } else if (!shutDown && !other && now - bothSince >= 3000) {
+                shutDown = true
+                return 'S'
+            }
+            return null
+        }
+        if (!steam && !dots) return null
+        val command = if (steam && dots) 'P' else if (steam) 'H' else 'B'
+        steam = false
+        dots = false
+        return command.takeIf { !other && android.os.SystemClock.uptimeMillis() - since < 700 }
     }
 }
